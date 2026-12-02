@@ -10,7 +10,7 @@
     :root { color-scheme:light; --ink:#17201b; --muted:#68716c; --line:#e1e8e3; --pink:#d94f81; --pink-soft:#fff1f6; }
     * { box-sizing:border-box; }
     body { min-height:100vh; margin:0; padding:24px; display:grid; place-items:center; color:var(--ink); background:radial-gradient(circle at 50% 0%,#fff 0,#fff8fa 40%,#f4f8f5 100%); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-    main { width:min(900px,100%); }
+    main { width:min(1200px,100%); }
     #loginScreen { width:min(430px,100%); }
     .login-card { padding:34px; background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:28px; box-shadow:0 24px 70px rgba(35,50,41,.13); }
     .mark { display:grid; width:76px; height:76px; margin:0 auto 20px; place-items:center; background:#fff; border:1px solid var(--line); border-radius:24px; box-shadow:0 16px 42px rgba(49,64,55,.11); font-size:40px; }
@@ -29,7 +29,7 @@
     .hero { margin-bottom:38px; text-align:center; }
     .session { margin:16px 0 0; color:var(--muted); }
     .logout { padding:0; color:var(--pink); background:none; border:0; font:inherit; font-weight:700; cursor:pointer; text-decoration:underline; }
-    .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
     .choice { position:relative; min-height:230px; padding:28px; display:flex; flex-direction:column; color:inherit; overflow:hidden; background:rgba(255,255,255,.9); border:1px solid var(--line); border-radius:24px; box-shadow:0 18px 50px rgba(35,50,41,.08); text-decoration:none; transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
     .choice:hover { transform:translateY(-5px); border-color:#d6a2b5; box-shadow:0 24px 60px rgba(35,50,41,.13); }
     .choice:focus-visible { outline:4px solid #f4a6c2; outline-offset:4px; }
@@ -38,7 +38,7 @@
     .open { margin-top:auto; padding-top:28px; color:var(--pink); font-weight:750; }
     .choice-image { position:absolute; top:24px; right:18px; width:52%; height:150px; object-fit:contain; mix-blend-mode:multiply; transition:transform .2s ease; }
     .choice:hover .choice-image { transform:scale(1.03); }
-    @media (max-width:650px) { body{padding:18px}.login-card{padding:26px 20px}.hero{margin-bottom:28px}.choices{grid-template-columns:1fr}.choice{min-height:205px;padding:24px}.choice-image{top:18px;height:135px} }
+    @media (max-width:850px) { body{padding:18px}.login-card{padding:26px 20px}.hero{margin-bottom:28px}.choices{grid-template-columns:1fr}.choice{min-height:205px;padding:24px}.choice-image{top:18px;height:135px} }
   </style>
 </head>
 <body>
@@ -60,8 +60,9 @@
       <p class="session"><span id="currentUser"></span> · <button id="logoutButton" class="logout" type="button">Вийти</button></p>
     </header>
     <nav class="choices" aria-label="Розділи Tulip">
-      <a class="choice" href="Prostatae/"><span class="tag">PI-RADS 2.1</span><h2>Prostatae</h2><img class="choice-image" src="prostatae-main.jpg" alt="" aria-hidden="true"><span class="open">Відкрити розділ →</span></a>
-      <a class="choice" href="uterus/"><span class="tag">Test</span><h2>Uterus</h2><img class="choice-image" src="uterus-main.jpg" alt="" aria-hidden="true"><span class="open">Відкрити розділ →</span></a>
+      <a class="choice" href="Prostatae/"><span class="tag">PI-RADS 2.1</span><h2>Передміхурова залоза</h2><img class="choice-image" src="prostatae-main.jpg" alt="" aria-hidden="true"><span class="open">Відкрити розділ →</span></a>
+      <a class="choice" href="uterus/"><span class="tag">Тестова версія</span><h2>Матка</h2><img class="choice-image" src="uterus-main.jpg" alt="" aria-hidden="true"><span class="open">Відкрити розділ →</span></a>
+    <a class="choice" href="breast/"><span class="tag">BI-RADS MRI</span><h2>Грудні залози</h2><svg class="choice-image" viewBox="0 0 300 160" aria-hidden="true"><g fill="none" stroke="#d94f81" stroke-width="3"><circle cx="78" cy="80" r="60"/><circle cx="222" cy="80" r="60"/><circle cx="78" cy="80" r="29"/><circle cx="222" cy="80" r="29"/><circle cx="78" cy="80" r="7"/><circle cx="222" cy="80" r="7"/></g><g stroke="#58afbe" stroke-width="2"><path d="M18 80H138 M78 20V140 M162 80H282 M222 20V140"/></g></svg><span class="open">Відкрити розділ →</span></a>
     </nav>
   </main>
   <script>
