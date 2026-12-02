@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <style id="cache-safe-layout">
+      /* fallback if stale cached CSS accidentally hides cards/questionnaires */
+      .maps-grid { display: grid !important; }
+      .breast-card { display: block !important; }
+      .template-grid { display: grid !important; }
+    </style>
+    <title>BI-RADS MRI — Tulip</title>
+    <link rel="shortcut icon" href="../favicon.ico" />
+    <script src="../assets_preserved/auth-guard.js"></script>
+    <link rel="stylesheet" href="styles.css?v=20261202" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="tulip-header"><a class="home-tab" href="../">← Головна</a><div class="tulip-brand">🌷 Tulip <span>BI-RADS MRI</span></div></header>
+      <h1>BI-RADS MRI — конструктор протоколу</h1>
+      
+      <section class="maps-grid" aria-label="Секторні мапи">
+        <article class="breast-card">
+          <h2>Right breast</h2>
+          <div class="maps-pair">
+            <svg id="map-right" class="breast-map" viewBox="0 0 300 300" role="img" aria-label="Right breast coronal map"></svg>
+            <svg id="sag-right" class="sag-map" viewBox="0 0 220 260" role="img" aria-label="Right breast sagittal map">
+              <path d="M35 25 C60 80,130 95,145 145 C154 173,146 205,122 225 C95 248,58 247,30 234" />
+              <circle cx="142" cy="147" r="6" />
+              <g class="markers" id="sag-markers-right"></g>
+            </svg>
+          </div>
+          <div class="actions">
+            <button type="button" id="add-right" data-side="right">+ Додати утвір (Right)</button>
+            <span id="count-right">0 / 20</span>
+          </div>
+          <div id="lesions-right" class="lesions-list"></div>
+
+          <section class="template-grid side-template" aria-label="Right breast questionnaire">
+            <h3>Right breast — опитувальник</h3>
+            <div class="field breast-size-fieldset">
+              <p class="nodes-title">Розміри грудної залози (мм)</p>
+              <div class="breast-size-grid">
+                <label for="right-size-tr">TR
+                  <input id="right-size-tr" type="number" min="1" value="120" />
+                </label>
+                <label for="right-size-ap">AP
+                  <input id="right-size-ap" type="number" min="1" value="60" />
+                </label>
+                <label for="right-size-cc">CC
+                  <input id="right-size-cc" type="number" min="1" value="120" />
+                </label>
+              </div>
+            </div>
+            <div class="field"><label for="right-tissue-structure">Паренхіма грудних залоз</label><select id="right-tissue-structure"></select></div>
+            <div class="field"><label for="right-bpe">Фонове контрастування (BPE)</label><select id="right-bpe"></select></div>
+            <div class="field"><label for="right-bpe-symmetry">Розподіл BPE</label><select id="right-bpe-symmetry"></select></div>
+            <div class="field"><label for="right-ducts">Протоки</label><select id="right-ducts"></select></div>
+            <div class="field"><label for="right-skin">Шкіра і підшкірна клітковина</label><select id="right-skin"></select></div>
+            <div class="field nodes-fieldset">
+              <p class="nodes-title">Характеристика лімфовузлів</p>
+              <div class="nodes-item nodes-item-wide">
+                <label for="right-nodes-size">Пахвові Л/В (розмір, мм)</label>
+                <input id="right-nodes-size" type="text" value="0" />
+              </div>
+              <div class="nodes-item nodes-item-compact">
+                <label for="right-node-rads">NODE-RADS</label>
+                <select id="right-node-rads"></select>
+              </div>
+              <div class="nodes-item nodes-item-compact">
+                <label for="right-nodes-count">Кількість</label>
+                <input id="right-nodes-count" type="number" min="0" value="0" />
+              </div>
+            </div>
+            <div class="field"><label for="right-muscles">Грудні м'язи</label><select id="right-muscles"></select></div>
+            <div class="field"><label>Сумарний BI-RADS (Right)</label><output id="right-summary">BI-RADS 1 — без утворів</output></div>
+          </section>
+        </article>
+
+        <article class="breast-card">
+          <h2>Left breast</h2>
+          <div class="maps-pair">
+            <svg id="map-left" class="breast-map" viewBox="0 0 300 300" role="img" aria-label="Left breast coronal map"></svg>
+            <svg id="sag-left" class="sag-map mirrored" viewBox="0 0 220 260" role="img" aria-label="Left breast sagittal map">
+              <path d="M35 25 C60 80,130 95,145 145 C154 173,146 205,122 225 C95 248,58 247,30 234" />
+              <circle cx="142" cy="147" r="6" />
+              <g class="markers" id="sag-markers-left"></g>
+            </svg>
+          </div>
+          <div class="actions">
+            <button type="button" id="add-left" data-side="left">+ Додати утвір (Left)</button>
+            <span id="count-left">0 / 20</span>
+          </div>
+          <div id="lesions-left" class="lesions-list"></div>
+
+          <section class="template-grid side-template" aria-label="Left breast questionnaire">
+            <h3>Left breast — опитувальник</h3>
+            <div class="field breast-size-fieldset">
+              <p class="nodes-title">Розміри грудної залози (мм)</p>
+              <div class="breast-size-grid">
+                <label for="left-size-tr">TR
+                  <input id="left-size-tr" type="number" min="1" value="120" />
+                </label>
+                <label for="left-size-ap">AP
+                  <input id="left-size-ap" type="number" min="1" value="60" />
+                </label>
+                <label for="left-size-cc">CC
+                  <input id="left-size-cc" type="number" min="1" value="120" />
+                </label>
+              </div>
+            </div>
+            <div class="field"><label for="left-tissue-structure">Паренхіма грудних залоз</label><select id="left-tissue-structure"></select></div>
+            <div class="field"><label for="left-bpe">Фонове контрастування (BPE)</label><select id="left-bpe"></select></div>
+            <div class="field"><label for="left-bpe-symmetry">Розподіл BPE</label><select id="left-bpe-symmetry"></select></div>
+            <div class="field"><label for="left-ducts">Протоки</label><select id="left-ducts"></select></div>
+            <div class="field"><label for="left-skin">Шкіра і підшкірна клітковина</label><select id="left-skin"></select></div>
+            <div class="field nodes-fieldset">
+              <p class="nodes-title">Характеристика лімфовузлів</p>
+              <div class="nodes-item nodes-item-wide">
+                <label for="left-nodes-size">Пахвові Л/В (розмір, мм)</label>
+                <input id="left-nodes-size" type="text" value="0" />
+              </div>
+              <div class="nodes-item nodes-item-compact">
+                <label for="left-node-rads">NODE-RADS</label>
+                <select id="left-node-rads"></select>
+              </div>
+              <div class="nodes-item nodes-item-compact">
+                <label for="left-nodes-count">Кількість</label>
+                <input id="left-nodes-count" type="number" min="0" value="0" />
+              </div>
+            </div>
+            <div class="field"><label for="left-muscles">Грудні м'язи</label><select id="left-muscles"></select></div>
+            <div class="field"><label>Сумарний BI-RADS (Left)</label><output id="left-summary">BI-RADS 1 — без утворів</output></div>
+          </section>
+        </article>
+      </section>
+
+      <section class="report-panel">
+        <div class="report-header">
+          <h3>Згенерований текст протоколу</h3>
+          <div class="report-actions">
+            <button id="copy-report" type="button">Скопіювати</button>
+            <button id="save-jpeg" type="button" class="secondary">Зберегти JPEG</button>
+          </div>
+        </div>
+        <div id="report-output" class="report-output" role="textbox" aria-readonly="true"></div>
+      </section>
+    </main>
+
+    <aside id="template-drawer" class="template-drawer" aria-hidden="true">
+      <div id="drawer-backdrop" class="drawer-backdrop"></div>
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="drawer-head">
+          <h3 id="drawer-title">Додати утвір</h3>
+          <button id="drawer-close" type="button" class="ghost">✕</button>
+        </div>
+        <p class="drawer-subtitle">Оберіть шаблон для <strong id="drawer-side-label"></strong>.</p>
+        <div class="drawer-actions">
+          <button id="drawer-add-custom" type="button" class="outline-btn">+</button>
+        </div>
+        <div id="drawer-groups" class="drawer-groups"></div>
+      </div>
+    </aside>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="script.js?v=20260329b"></script>
+  </body>
+</html>
