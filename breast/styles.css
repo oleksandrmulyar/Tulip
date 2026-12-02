@@ -1,0 +1,525 @@
+:root {
+  --bg: #f6f7f9;
+  --ink: #15334c;
+  --axis: #58afbe;
+  --outer: #e56ce9;
+  --inner: #8b57a7;
+  --panel: #ffffff;
+  --line: #d8e1e8;
+  --marker: #d63333;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  text-align: center;
+}
+
+.subtitle {
+  margin: 0.8rem auto 1.6rem;
+  max-width: 90ch;
+  text-align: center;
+}
+
+.maps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.breast-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.custom-input {
+  display: none;
+  margin-top: 0.35rem;
+}
+
+.nodes-fieldset {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 0.8rem;
+  align-items: start;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f8fbfe;
+}
+
+.breast-size-fieldset {
+  grid-column: span 2;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f8fbfe;
+}
+
+.breast-size-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.nodes-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1c4a6d;
+}
+
+.nodes-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.nodes-item-wide {
+  grid-column: 1 / -1;
+}
+
+.nodes-item-compact input,
+.nodes-item-compact select {
+  text-align: center;
+}
+
+.report-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button.secondary {
+  background: #355f7f;
+}
+
+.report-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.maps-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.breast-map {
+  width: 100%;
+  max-width: 290px;
+  margin: 0 auto;
+}
+
+.sag-map {
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+}
+
+.sag-map path,
+.sag-map > circle {
+  fill: none;
+  stroke: #222b33;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sag-map.mirrored {
+  transform: scaleX(-1);
+}
+
+.sector {
+  fill: transparent;
+}
+
+.ring-outer {
+  fill: none;
+  stroke: var(--outer);
+  stroke-width: 4;
+}
+
+.ring-inner,
+.ring-nipple {
+  fill: none;
+  stroke: var(--inner);
+}
+
+.ring-inner {
+  stroke-width: 3;
+}
+
+.ring-nipple {
+  stroke-width: 2.5;
+}
+
+.axis {
+  stroke: var(--axis);
+  stroke-width: 2.5;
+}
+
+.lesion-marker {
+  fill: var(--marker);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.lesion-label {
+  fill: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 1.25px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.8rem 0;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  background: #17517b;
+  color: #fff;
+  cursor: pointer;
+}
+
+button.danger {
+  background: #9a1f1f;
+}
+
+.lesions-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.lesion-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem;
+}
+
+.lesion-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.lesion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.size-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.size-field > span {
+  font-size: 0.9rem;
+}
+
+.size-inputs {
+  display: grid;
+  grid-template-columns: 64px auto 64px;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.size-inputs input {
+  text-align: center;
+  padding: 0.35rem 0.45rem;
+}
+
+.size-inputs .sep {
+  text-align: center;
+  color: #4b5f70;
+  font-weight: 700;
+}
+
+select,
+input,
+textarea {
+  width: 100%;
+  font: inherit;
+  border: 1px solid #b8c7d2;
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+
+.report-output {
+  width: 100%;
+  min-height: 22rem;
+  border: 1px solid #b8c7d2;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.template-grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.side-template h3 {
+  grid-column: 1 / -1;
+  text-align: left;
+  font-size: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.report-panel {
+  margin-top: 1rem;
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+#report-output {
+  min-height: 310px;
+}
+
+.empty {
+  margin: 0;
+  color: #4b5f70;
+}
+
+@media (max-width: 1020px) {
+  .maps-grid,
+  .template-grid,
+  .lesion-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nodes-fieldset {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.template-drawer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.3);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(520px, 96vw);
+  height: 100%;
+  background: #fff;
+  border-left: 1px solid var(--line);
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.12);
+  padding: 1rem;
+  transform: translateX(105%);
+  transition: transform 0.2s ease;
+  overflow-y: auto;
+}
+
+.template-drawer.open {
+  pointer-events: auto;
+}
+
+.template-drawer.open .drawer-backdrop {
+  opacity: 1;
+}
+
+.template-drawer.open .drawer-panel {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ghost {
+  background: #e8eef3;
+  color: #29445a;
+}
+
+.drawer-subtitle {
+  margin: 0.4rem 0 1rem;
+}
+
+.drawer-actions {
+  margin-bottom: 1rem;
+}
+
+.outline-btn {
+  width: 100%;
+  background: #fff;
+  color: #17517b;
+  border: 1px solid #17517b;
+}
+
+.outline-btn:hover {
+  background: #eef6fc;
+}
+
+.drawer-groups {
+  display: grid;
+  gap: 1rem;
+}
+
+.drawer-group h4 {
+  margin: 0 0 0.4rem;
+}
+
+.drawer-template-list {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.template-btn {
+  text-align: left;
+  background: #f2f7fb;
+  color: #1c3850;
+}
+
+.jpeg-preview-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 27, 39, 0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 1rem;
+}
+
+.jpeg-preview-overlay.open {
+  display: flex;
+}
+
+.jpeg-preview-panel {
+  background: #fff;
+  width: min(920px, 96vw);
+  max-height: 95vh;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 0.85rem;
+  position: relative;
+}
+
+.jpeg-preview-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  padding: 0.25rem 0.45rem;
+  background: #355f7f;
+}
+
+.jpeg-preview-download {
+  display: inline-block;
+  margin: 0.2rem 0 0.7rem;
+  color: #17517b;
+  font-weight: 700;
+}
+
+.jpeg-preview-panel img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #d8e1e8;
+  border-radius: 8px;
+}
+
+/* Tulip visual integration — original map colors and clinical logic retained. */
+:root { color-scheme: light; --ink:#17201b; --muted:#68716c; --line:#e1e8e3; --pink:#d94f81; --pink-soft:#fff1f6; }
+body { min-height:100vh; background:radial-gradient(circle at 50% 0%,#fff 0,#fff8fa 40%,#f4f8f5 100%); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+.container { max-width:1320px; padding:18px 24px 48px; }
+.tulip-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:24px; }
+.home-tab { color:var(--ink); text-decoration:none; font-weight:700; background:#fff; border:1px solid var(--line); border-radius:999px; padding:9px 16px; }
+.tulip-brand { font-size:1.25rem; font-weight:800; display:flex; align-items:center; gap:10px; }
+.tulip-brand span { font-size:.74rem; letter-spacing:.08em; color:#8c3152; background:var(--pink-soft); padding:6px 10px; border-radius:999px; }
+h1 { font-size:clamp(1.45rem,3vw,2.1rem); letter-spacing:-.035em; margin-bottom:24px; }
+h2 { font-size:1.3rem; letter-spacing:-.025em; margin-bottom:12px; }
+.breast-card,.report-panel { border-radius:24px; padding:20px; box-shadow:0 18px 50px rgba(35,50,41,.08); min-width:0; }
+.maps-grid { gap:20px; }
+.maps-pair { background:#fff; border:1px solid var(--line); border-radius:16px; padding:10px; }
+.nodes-fieldset,.breast-size-fieldset,.lesion-card { background:#fafbf9; border-radius:14px; }
+.nodes-title,.side-template h3 { color:var(--ink); }
+button { font:inherit; font-size:.88rem; font-weight:700; background:#17201b; border-radius:12px; padding:9px 14px; }
+.actions button,#copy-report { background:linear-gradient(135deg,#db2777,#7c3aed); }
+button.secondary,.jpeg-preview-close { background:#17201b; }
+button.danger { background:#9a1f1f; }
+button:hover { filter:brightness(.94); }
+select,input,textarea,.report-output { border:1px solid #d5ddd8; border-radius:10px; color:var(--ink); background:#fff; min-width:0; }
+select:focus,input:focus,textarea:focus,button:focus-visible,a:focus-visible { outline:2px solid var(--pink); outline-offset:2px; }
+output { display:block; padding:9px; border-radius:10px; background:var(--pink-soft); color:#8c3152; font-weight:700; }
+.ghost,.template-btn { background:#f4f7f5; color:var(--ink); }
+.outline-btn { color:#8c3152; border-color:var(--pink); background:#fff; }
+.outline-btn:hover { background:var(--pink-soft); }
+.jpeg-preview-download { color:#8c3152; }
+.template-drawer { z-index:1100; }
+.drawer-panel { padding:20px; }
+.report-actions { flex-wrap:wrap; }
+@media(max-width:1020px) { .nodes-fieldset,.breast-size-fieldset { grid-column:1/-1; } }
+@media(max-width:600px) { .container { padding:12px 10px 30px; } .breast-card,.report-panel { padding:12px; border-radius:16px; } .report-header { flex-wrap:wrap; } .tulip-brand { font-size:1rem; } .tulip-brand span { font-size:.65rem; } }
