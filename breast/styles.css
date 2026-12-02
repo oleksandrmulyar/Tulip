@@ -523,3 +523,19 @@ output { display:block; padding:9px; border-radius:10px; background:var(--pink-s
 .report-actions { flex-wrap:wrap; }
 @media(max-width:1020px) { .nodes-fieldset,.breast-size-fieldset { grid-column:1/-1; } }
 @media(max-width:600px) { .container { padding:12px 10px 30px; } .breast-card,.report-panel { padding:12px; border-radius:16px; } .report-header { flex-wrap:wrap; } .tulip-brand { font-size:1rem; } .tulip-brand span { font-size:.65rem; } }
+
+.size-presets {display:flex; gap:6px; flex-wrap:wrap;}
+.size-presets button {flex:1; min-width:38px; background:#fff; color:#70364e; border:1px solid #d9aabd; padding:8px; border-radius:9px;}
+.size-presets button[aria-pressed="true"] {background:#a83e69; color:white; border-color:#a83e69;}
+.breast-size-grid[hidden] {display:none !important;}
+
+/* Neutral anatomical map scale controls */
+.size-presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.size-presets button {display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:6px 4px;color:#8c3152;background:#fff;border:1px solid #e4d4db;border-radius:12px;}
+.size-presets button svg {width:52px;height:52px;max-width:100%;display:block;}
+.size-presets button[aria-pressed="true"] {background:#fff1f6;color:#a83e69;border-color:#d94f81;box-shadow:inset 0 0 0 1px #d94f81;}
+.scale-hint {font-size:.75rem;color:var(--muted);margin:6px 0;line-height:1.4;}
+button.scale-custom {background:transparent;color:#68716c;border:0;padding:5px 0;text-align:left;font-size:.78rem;font-weight:600;box-shadow:none;}
+button.scale-custom[aria-pressed="true"] {color:#a83e69;}
+
+[hidden]{display:none!important}.common-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.general-side .field{margin:8px 0}.additional{grid-column:1/-1;border:1px solid #e8d5df;border-radius:12px;padding:12px}.additional summary{cursor:pointer;font-weight:600}.additional .field{margin-top:10px}.lesion-card.collapsed .lesion-grid{display:none}.lesion-toggle{background:transparent!important;color:inherit!important;text-align:left;flex:1}.choice-chips{display:flex;flex-wrap:wrap;gap:5px}.choice-chips button{font-size:12px;padding:6px 9px;background:#fff;color:#795166;border:1px solid #e3c8d5;border-radius:9px}.choice-chips button[aria-pressed=true]{background:#f3dbe7;border-color:#c87595;color:#69364e}.breast-map{cursor:crosshair}.report-panel textarea{width:100%;box-sizing:border-box}.breast-size-fieldset{margin:8px 0}.report-panel label input[type=checkbox]{width:auto}.lesion-grid input[type=checkbox]{width:auto}
