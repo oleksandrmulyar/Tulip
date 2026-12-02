@@ -8,6 +8,8 @@ const SIDES = ["right", "left"];
 const SIDE_LABEL = { right: "Right", left: "Left" };
 const DEFAULT_BREAST_DIMS = { tr: 120, ap: 60, cc: 120 };
 
+const BREAST_PRESETS = { S: {tr: 100, ap: 40, cc: 100}, M: DEFAULT_BREAST_DIMS, L: {tr: 150, ap: 90, cc: 150} };
+
 const FIELD_KEYS = ["tissue-structure", "bpe", "bpe-symmetry", "ducts", "skin", "node-rads", "muscles"];
 
 const BIRADS_OPTIONS = [
@@ -89,11 +91,14 @@ const sideState = {
   left: { lesions: [], seq: 1 },
 };
 
+let activeCard = null;
+let pendingLocation = null;
 initMaps();
 initTemplateSelects();
 initLesionControls();
 initDrawerControls();
 initReportControls();
+initCompactUI();
 renderAll();
 
 function initMaps() {
@@ -120,6 +125,19 @@ function initTemplateSelects() {
 
     document.getElementById(`${side}-nodes-size`).addEventListener("input", renderReport);
     document.getElementById(`${side}-nodes-count`).addEventListener("input", renderReport);
+    const customDims = document.getElementById(`${side}-custom-dims`);
+    const presetButtons = customDims.parentElement.querySelectorAll('[data-size]');
+    presetButtons.forEach(button => button.addEventListener('click', () => {
+      const size = button.dataset.size;
+      presetButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      customDims.hidden = size !== 'custom';
+      if (BREAST_PRESETS[size]) {
+        for (const axis of ['tr', 'ap', 'cc']) {
+          document.getElementById(`${side}-size-${axis}`).value = BREAST_PRESETS[size][axis];
+        }
+      }
+      renderAll();
+    }));
     document.getElementById(`${side}-size-tr`).addEventListener("input", renderAll);
     document.getElementById(`${side}-size-ap`).addEventListener("input", renderAll);
     document.getElementById(`${side}-size-cc`).addEventListener("input", renderAll);
@@ -244,6 +262,7 @@ function addCustomTemplateLesion() {
 }
 
 function closeTemplateDrawer() {
+  pendingLocation = null;
   const drawer = document.getElementById("template-drawer");
   drawer.classList.remove("open");
   drawer.setAttribute("aria-hidden", "true");
@@ -371,6 +390,7 @@ function addLesion(side, preset = {}) {
     return;
   }
 
+  activeCard = `${side}-${state.seq}`;
   state.lesions.push({
     id: state.seq++,
     kind: "mass",
@@ -381,6 +401,7 @@ function addLesion(side, preset = {}) {
     nmeInternal: OPTIONS.nmeInternal[0],
     sizeX: 0,
     sizeY: 0,
+    sizeZ: 0, t2: "", adc: "", measured: false,
     clock: 12,
     nippleDist: 0,
     depth: 0,
@@ -393,7 +414,9 @@ function addLesion(side, preset = {}) {
     dwi: OPTIONS.lesionDwi[0],
     birads: "3",
     ...preset,
+    ...(pendingLocation || {}),
   });
+  pendingLocation = null;
   renderAll();
 }
 
@@ -406,7 +429,10 @@ function updateLesion(side, id, field, value) {
   const lesion = sideState[side].lesions.find((x) => x.id === id);
   if (!lesion) return;
   lesion[field] = value;
-  renderAll();
+  if (field === "kind") renderLesionList(side);
+  renderSummaries(); renderReport(); renderMarkers(side);
+  const head = document.querySelector(`[data-card="${side}-${id}"] .lesion-title`);
+  if (head) head.textContent = compactTitle(lesion);
 }
 
 function renderAll() {
@@ -441,9 +467,11 @@ function renderLesionList(side) {
     const depthMax = getBreastDims(side).ap;
     const card = document.createElement("div");
     card.className = "lesion-card";
+    card.dataset.card = `${side}-${lesion.id}`;
+    card.classList.toggle("collapsed", activeCard !== card.dataset.card);
     card.innerHTML = `
       <div class="lesion-head">
-        <strong>${SIDE_LABEL[side]} #${lesion.id}</strong>
+        <button type="button" class="lesion-toggle"><span class="lesion-title"></span> ▾</button>
         <button type="button" class="danger" data-remove="${lesion.id}">Видалити</button>
       </div>
       <div class="lesion-grid">
@@ -456,11 +484,12 @@ function renderLesionList(side) {
         </label>
 
         <div class="size-field">
-          <span>Розмір (X×Y мм)</span>
+          <span>Розміри (мм)</span>
           <div class="size-inputs">
             <input data-field="sizeX" type="number" min="0" max="120" value="${lesion.sizeX}" aria-label="Розмір X у мм" />
             <span class="sep">×</span>
             <input data-field="sizeY" type="number" min="0" max="120" value="${lesion.sizeY}" aria-label="Розмір Y у мм" />
+            <span class="sep">×</span><input data-field="sizeZ" type="number" min="0" aria-label="Третій розмір у мм" />
           </div>
         </div>
 
@@ -503,7 +532,7 @@ function renderLesionList(side) {
           <select data-field="delayed">${optionsHtml(OPTIONS.lesionDelayed, false, true)}</select>
           <input class="custom-input" data-custom-for="delayed" placeholder="Вкажіть власний варіант" />
         </label>
-        <label>DWI утвору
+        <label>Сигнал T2<input data-field="t2" type="text" /></label><label>ADC (×10⁻³ мм²/с)<input data-field="adc" type="number" min="0" step="0.01" /></label><label><input data-field="measured" type="checkbox" /> Локалізацію виміряно на МРТ</label><label>DWI утвору
           <select data-field="dwi">${optionsHtml(OPTIONS.lesionDwi, false, true)}</select>
           <input class="custom-input" data-custom-for="dwi" placeholder="Вкажіть власний варіант" />
         </label>
@@ -512,10 +541,10 @@ function renderLesionList(side) {
 
     for (const control of card.querySelectorAll("select,input[data-field]")) {
       const field = control.dataset.field;
-      control.value = lesion[field];
-      const syncLesionField = () => updateLesion(side, lesion.id, field, parseValue(field, control.value));
-      control.addEventListener("input", syncLesionField);
-      control.addEventListener("change", syncLesionField);
+      if (control.type === "checkbox") control.checked = !!lesion[field]; else control.value = lesion[field];
+      const syncLesionField = () => updateLesion(side, lesion.id, field, control.type === "checkbox" ? control.checked : parseValue(field, control.value));
+      if(control.tagName !== "SELECT") control.addEventListener("input", syncLesionField);
+      else if(field === "birads") control.addEventListener("change", syncLesionField);
     }
 
     const customSelectFields = ["kind", "massShape", "massMargin", "massInternal", "nmeDistribution", "nmeInternal", "initial", "delayed", "dwi"];
@@ -555,12 +584,15 @@ function renderLesionList(side) {
     card.querySelectorAll('[data-role="nme"]').forEach((el) => (el.style.display = isNme ? "flex" : "none"));
 
     card.querySelector("[data-remove]").addEventListener("click", () => removeLesion(side, lesion.id));
+    card.querySelector(".lesion-title").textContent = compactTitle(lesion);
+    card.querySelector(".lesion-toggle").onclick = () => { activeCard = activeCard === card.dataset.card ? null : card.dataset.card; renderLesionList("right"); renderLesionList("left"); };
+    card.querySelectorAll("select").forEach(makeChips);
     wrap.appendChild(card);
   }
 }
 
 function parseValue(field, value) {
-  if (["clock", "nippleDist", "depth", "sizeX", "sizeY", "mapOffsetX", "mapOffsetY", "sagOffsetX", "sagOffsetY"].includes(field)) return Number(value) || 0;
+  if (["clock", "nippleDist", "depth", "sizeX", "sizeY", "sizeZ", "mapOffsetX", "mapOffsetY", "sagOffsetX", "sagOffsetY"].includes(field)) return Number(value) || 0;
   return value;
 }
 
@@ -876,7 +908,7 @@ function renderSummaries() {
 }
 
 function renderReport() {
-  const lines = [...sideBlock("right"), "", ...sideBlock("left")];
+  const lines = [...sideBlock("right"), "", ...sideBlock("left"), "", "Висновок: " + (document.getElementById("reviewed").checked ? `Праворуч — ${getSideSummary("right").label}; ліворуч — ${getSideSummary("left").label}.` : "Категорії потребують підтвердження лікарем."), document.getElementById("recommendations").value];
   document.getElementById("report-output").textContent = lines.join("\n");
 }
 
@@ -890,8 +922,8 @@ function lesionText(l) {
     morph = l.kind;
   }
 
-  const lesionName = (l.name || "утвір").replace(/^\+$/, "утвір");
-  return escHtml(`№${l.id} ${lesionName}: ${morph}; розміри ${l.sizeX}×${l.sizeY} мм; ${biradsLabel(l.birads)}; локалізація ${l.clock} год; динаміка: initial ${l.initial}, delayed ${l.delayed}; DWI: ${l.dwi}.`);
+  const lesionName = "утвір";
+  return escHtml(`№${l.id} ${lesionName}: ${morph}; розміри ${l.sizeX}×${l.sizeY}${l.sizeZ ? "×"+l.sizeZ : ""} мм; ${biradsLabel(l.birads)}; локалізація ${l.clock} год${l.measured ? `, відстань від соска ${l.nippleDist} мм, глибина ${l.depth} мм` : ""}; динаміка: initial ${l.initial}, delayed ${l.delayed}; DWI: ${l.dwi}${l.t2 ? "; T2: "+l.t2 : ""}${l.adc ? "; ADC: "+l.adc+" ×10⁻³ мм²/с" : ""}.`);
 }
 
 function sideBlock(side) {
@@ -914,7 +946,7 @@ function sideBlock(side) {
     ...lesionLines,
     `Протоки: ${get("ducts")}.`,
     `Шкіра і підшкірна клітковина: ${get("skin")}.`,
-    `Пахвові лімфатичні вузли: розміром ${nodeSizeNormalized}; NODE-RADS ${get("node-rads")}${nodeCountText}.`,
+    `Пахвові лімфатичні вузли: ${nodeSizeRaw && Number(nodeSizeRaw)!==0 ? "розміром "+nodeSizeNormalized+"; " : ""}NODE-RADS ${get("node-rads")}${nodeCountText}.`,
     `Грудні м'язи: ${get("muscles")}.`,
     `Сумарний висновок для залози: ${summary.label}.`,
   ];
@@ -1173,4 +1205,18 @@ function downloadBlob(blob, filename) {
     console.warn("downloadBlob failed", error);
     return false;
   }
+}
+
+function compactTitle(l) { return `№${l.id} · ${l.kind} · ${l.sizeX}×${l.sizeY}${l.sizeZ ? "×"+l.sizeZ : ""} мм · ${l.clock} год · ${biradsLabel(l.birads)}`; }
+function makeChips(select) {
+ const box=document.createElement('div'); box.className='choice-chips';
+ for(const opt of select.options){ const b=document.createElement('button'); b.type='button'; b.textContent=opt.text; b.dataset.value=opt.value; b.onclick=()=>{select.value=opt.value; select.dispatchEvent(new Event('change',{bubbles:true}));}; box.append(b); }
+ const sync=()=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===select.value))); select.addEventListener('change',sync); sync(); select.hidden=true; select.after(box);
+}
+function initCompactUI(){
+ const separate=document.getElementById('separate-fgt');
+ const sync=()=>{document.getElementById('left-general').hidden=!separate.checked; if(!separate.checked) for(const k of ['tissue-structure','bpe','bpe-symmetry']){const r=document.getElementById('right-'+k),l=document.getElementById('left-'+k); l.value=r.value; document.getElementById('left-'+k+'-custom').value=document.getElementById('right-'+k+'-custom').value;} renderReport();};
+ separate.addEventListener('change',sync); document.getElementById('right-general').addEventListener('change',sync); document.getElementById('right-general').addEventListener('input',sync); sync();
+ for(const side of SIDES){ const svg=document.getElementById('map-'+side); svg.addEventListener('click',e=>{if(e.target.closest('.markers') || e.target.closest('[data-lesion-id]'))return; const p=clientToSvgPoint(svg,e.clientX,e.clientY); const dx=p.x-CENTER,dy=p.y-CENTER,r=Math.hypot(dx,dy); if(r>OUTER_R)return; pendingLocation={clock:angleToClock(side,Math.atan2(dy,dx)*180/Math.PI),nippleDist:Math.round(r/(OUTER_R-6)*getNippleDistanceLimit(side))}; openTemplateDrawer(side);}); }
+ document.getElementById('recommendations').addEventListener('input',renderReport); document.getElementById('reviewed').addEventListener('change',renderReport); document.getElementById('reset-exam').onclick=()=>{if(confirm('Очистити поточне обстеження?'))location.reload();};
 }
