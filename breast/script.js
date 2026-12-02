@@ -5,7 +5,8 @@ const INNER_R = 40;
 const NIPPLE_R = 15;
 const OTHER_VALUE = "__other__";
 const SIDES = ["right", "left"];
-const SIDE_LABEL = { right: "Right", left: "Left" };
+const SIDE_LABEL = { right: "Праворуч", left: "Ліворуч" };
+const KIND_LABEL = {mass:"Об’ємне утворення", focus:"Фокус підсилення", "non-mass enhancement":"Необ’ємне підсилення (NME)"};
 const DEFAULT_BREAST_DIMS = { tr: 120, ap: 60, cc: 120 };
 
 const BREAST_PRESETS = { S: {tr: 100, ap: 40, cc: 100}, M: DEFAULT_BREAST_DIMS, L: {tr: 150, ap: 90, cc: 150} };
@@ -13,6 +14,7 @@ const BREAST_PRESETS = { S: {tr: 100, ap: 40, cc: 100}, M: DEFAULT_BREAST_DIMS, 
 const FIELD_KEYS = ["tissue-structure", "bpe", "bpe-symmetry", "ducts", "skin", "node-rads", "muscles"];
 
 const BIRADS_OPTIONS = [
+  { score: "", label: "Не визначено" },
   { score: 1, label: "BI-RADS 1" },
   { score: 2, label: "BI-RADS 2" },
   { score: 3, label: "BI-RADS 3" },
@@ -25,31 +27,30 @@ const BIRADS_OPTIONS = [
 
 const LESION_TEMPLATES = {
   mass: [
-    { name: "Проста кіста", kind: "mass", birads: "2", massShape: "округла", massMargin: "чіткі", massInternal: "відсутнє", initial: "відсутнє", delayed: "відсутня", dwi: "без обмеження" },
-    { name: "Складна кіста", kind: "mass", birads: "3", massShape: "округла", massMargin: "чіткі", massInternal: "неоднорідне", initial: "повільне", delayed: "persistent", dwi: "без обмеження" },
-    { name: "Фіброаденома", kind: "mass", birads: "3", massShape: "овальна", massMargin: "чіткі", massInternal: "однорідне", initial: "повільне", delayed: "persistent", dwi: "без обмеження" },
-    { name: "Атипова фіброаденома", kind: "mass", birads: "4", massShape: "овальна", massMargin: "частково нечіткі", massInternal: "неоднорідне", initial: "середнє", delayed: "plateau", dwi: "помірне обмеження" },
-    { name: "Гамартома", kind: "mass", birads: "2", massShape: "овальна", massMargin: "чіткі", massInternal: "неоднорідне", initial: "відсутнє", delayed: "відсутня", dwi: "без обмеження" },
-    { name: "Внутрішньомамарний лімфатичний вузол", kind: "mass", birads: "2", massShape: "овальна", massMargin: "чіткі", massInternal: "однорідне", initial: "повільне", delayed: "persistent", dwi: "без обмеження" },
-    { name: "Жировий некроз", kind: "mass", birads: "4", massShape: "неправильна", massMargin: "частково нечіткі", massInternal: "периферичне", initial: "повільне", delayed: "plateau", dwi: "слабке обмеження" },
-    { name: "Радіальний рубець", kind: "mass", birads: "4", massShape: "неправильна", massMargin: "спікульовані", massInternal: "неоднорідне", initial: "повільне", delayed: "plateau", dwi: "варіабельно" },
-    { name: "Інвазивна карцинома (IDC)", kind: "mass", birads: "5", massShape: "неправильна", massMargin: "спікульовані", massInternal: "неоднорідне", initial: "швидке", delayed: "washout", dwi: "обмеження" },
+    { name: "Проста кіста", t2: "гіперінтенсивний", kind: "mass", birads: "2", massShape: "округла", massMargin: "чіткі", massInternal: "відсутнє", initial: "відсутнє", delayed: "відсутня", dwi: "без обмеження" },
+    { name: "Кістозне утворення з неоднорідним вмістом", kind: "mass", birads: "", massShape: "округла", massMargin: "чіткі", massInternal: "відсутнє", initial: "відсутнє", delayed: "відсутня", dwi: "не оцінено" },
+    { name: "Утворення з ознаками фіброаденоми", kind: "mass", birads: "3", massShape: "овальна", massMargin: "чіткі", massInternal: "однорідне", initial: "повільне", delayed: "прогресивне підсилення (I тип)", dwi: "без обмеження" },
+    { name: "Овальне утворення з нечіткими контурами", kind: "mass", birads: "4", massShape: "овальна", massMargin: "частково нечіткі", massInternal: "неоднорідне", initial: "середнє", delayed: "плато (II тип)", dwi: "помірне обмеження" },
+    { name: "Утворення з ознаками гамартоми", kind: "mass", birads: "2", massShape: "овальна", massMargin: "чіткі", massInternal: "неоднорідне", initial: "відсутнє", delayed: "відсутня", dwi: "без обмеження" },
+    { name: "Внутрішньомамарний лімфатичний вузол", kind: "mass", birads: "2", massShape: "овальна", massMargin: "чіткі", massInternal: "однорідне", initial: "повільне", delayed: "прогресивне підсилення (I тип)", dwi: "без обмеження" },
+    { name: "Утворення з ознаками жирового некрозу", kind: "mass", birads: "4", massShape: "неправильна", massMargin: "частково нечіткі", massInternal: "периферичне", initial: "повільне", delayed: "плато (II тип)", dwi: "слабке обмеження" },
+    { name: "Спікульоване утворення з повільним підсиленням", kind: "mass", birads: "4", massShape: "неправильна", massMargin: "спікульовані", massInternal: "неоднорідне", initial: "повільне", delayed: "плато (II тип)", dwi: "варіабельно" },
+    { name: "Спікульоване утворення з вимиванням контрасту", kind: "mass", birads: "5", massShape: "неправильна", massMargin: "спікульовані", massInternal: "неоднорідне", initial: "швидке", delayed: "вимивання (III тип)", dwi: "обмеження" },
   ],
   focus: [
-    { name: "Доброякісний фокус", kind: "focus", birads: "3", initial: "повільне", delayed: "persistent", dwi: "без обмеження" },
-    { name: "Множинні фокуси", kind: "focus", birads: "2", initial: "повільне", delayed: "persistent", dwi: "без обмеження" },
+    { name: "Поодинокий фокус підсилення", kind: "focus", birads: "3", initial: "повільне", delayed: "прогресивне підсилення (I тип)", dwi: "без обмеження" },
+    { name: "Множинні фокуси підсилення", kind: "focus", birads: "2", initial: "повільне", delayed: "прогресивне підсилення (I тип)", dwi: "без обмеження" },
   ],
   nme: [
-    { name: "Фокальне підсилення без маси", kind: "non-mass enhancement", birads: "3", nmeDistribution: "фокальний", nmeInternal: "однорідний", initial: "повільне", delayed: "persistent", dwi: "без обмеження" },
-    { name: "Лінійне підсилення без маси", kind: "non-mass enhancement", birads: "4", nmeDistribution: "лінійний", nmeInternal: "неоднорідний", initial: "середнє", delayed: "plateau", dwi: "варіабельно" },
-    { name: "Протокове підсилення без маси", kind: "non-mass enhancement", birads: "4", nmeDistribution: "лінійний", nmeInternal: "неоднорідний", initial: "середнє", delayed: "plateau", dwi: "варіабельно" },
-    { name: "Сегментарне clumped-підсилення (DCIS)", kind: "non-mass enhancement", birads: "5", nmeDistribution: "сегментарний", nmeInternal: "clumped", initial: "швидке", delayed: "washout", dwi: "варіабельно" },
-    { name: "Регіонарне підсилення без маси", kind: "non-mass enhancement", birads: "4", nmeDistribution: "регіонарний", nmeInternal: "неоднорідний", initial: "повільне", delayed: "plateau", dwi: "варіабельно" },
-    { name: "Дифузне підсилення без маси", kind: "non-mass enhancement", birads: "2", nmeDistribution: "дифузний", nmeInternal: "однорідний", initial: "повільне", delayed: "persistent", dwi: "без обмеження" },
+    { name: "Фокальне необ’ємне підсилення", kind: "non-mass enhancement", birads: "3", nmeDistribution: "фокальний", nmeInternal: "однорідний", initial: "повільне", delayed: "прогресивне підсилення (I тип)", dwi: "без обмеження" },
+    { name: "Лінійне необ’ємне підсилення", kind: "non-mass enhancement", birads: "4", nmeDistribution: "лінійний", nmeInternal: "неоднорідний", initial: "середнє", delayed: "плато (II тип)", dwi: "варіабельно" },
+    { name: "Сегментарне груповане підсилення", kind: "non-mass enhancement", birads: "5", nmeDistribution: "сегментарний", nmeInternal: "груповане", initial: "швидке", delayed: "вимивання (III тип)", dwi: "варіабельно" },
+    { name: "Регіонарне необ’ємне підсилення", kind: "non-mass enhancement", birads: "4", nmeDistribution: "регіонарний", nmeInternal: "неоднорідний", initial: "повільне", delayed: "плато (II тип)", dwi: "варіабельно" },
+    { name: "Дифузне необ’ємне підсилення", kind: "non-mass enhancement", birads: "2", nmeDistribution: "дифузний", nmeInternal: "однорідний", initial: "повільне", delayed: "прогресивне підсилення (I тип)", dwi: "без обмеження" },
   ],
 };
 
-const TEMPLATE_GROUP_LABEL = { mass: "MASS", focus: "FOCUS", nme: "NME" };
+const TEMPLATE_GROUP_LABEL = { mass: "Об’ємні утворення", focus: "Фокуси підсилення", nme: "Необ’ємне підсилення (NME)" };
 
 const OPTIONS = {
   "tissue-structure": [
@@ -58,7 +59,7 @@ const OPTIONS = {
     "гетерогенна",
     "виражено фіброгландулярна",
   ],
-  bpe: ["мінімальне", "слабке (mild)", "помірне (moderate)", "виражене (marked)"],
+  bpe: ["мінімальне", "слабке", "помірне", "виражене"],
   "bpe-symmetry": ["симетрично", "асиметрично"],
   ducts: [
     "не розширені",
@@ -80,10 +81,10 @@ const OPTIONS = {
   massMargin: ["чіткі", "частково нечіткі", "нерівні", "спікульовані"],
   massInternal: ["відсутнє", "однорідне", "неоднорідне", "периферичне", "кільцеподібне (периферичне) контрастування", "темні внутрішні перегородки"],
   nmeDistribution: ["фокальний", "лінійний", "сегментарний", "регіонарний", "множинний регіонарний", "дифузний"],
-  nmeInternal: ["однорідний", "неоднорідний", "clumped", "clustered ring"],
+  nmeInternal: ["однорідний", "неоднорідний", "груповане", "згруповане кільцеподібне"],
   lesionInitial: ["відсутнє", "повільне", "середнє", "швидке"],
-  lesionDelayed: ["відсутня", "persistent", "plateau", "washout"],
-  lesionDwi: ["без обмеження", "слабке обмеження", "помірне обмеження", "обмеження", "варіабельно"],
+  lesionDelayed: ["відсутня", "прогресивне підсилення (I тип)", "плато (II тип)", "вимивання (III тип)"],
+  lesionDwi: ["без обмеження", "слабке обмеження", "помірне обмеження", "обмеження", "варіабельно", "не оцінено"],
 };
 
 const sideState = {
@@ -149,7 +150,7 @@ function fillSelect(select, list, includeOther = false) {
   for (const value of list) {
     const opt = document.createElement("option");
     opt.value = value;
-    opt.textContent = value;
+    opt.textContent = KIND_LABEL[value] || value;
     select.appendChild(opt);
   }
   if (includeOther) {
@@ -230,6 +231,7 @@ function openTemplateDrawer(side) {
       btn.type = "button";
       btn.className = "template-btn";
       btn.textContent = template.name;
+      const hint = document.createElement("small"); hint.textContent = template.kind === "mass" ? `${template.massShape} форма · ${template.massMargin} контури` : template.kind === "non-mass enhancement" ? `${template.nmeDistribution} розподіл · ${template.nmeInternal} характер` : "Фокус контрастного підсилення"; btn.append(hint);
       btn.addEventListener("click", () => {
         addLesion(side, template);
         closeTemplateDrawer();
@@ -386,10 +388,11 @@ function buildBreastSnapshotNode() {
 function addLesion(side, preset = {}) {
   const state = sideState[side];
   if (state.lesions.length >= MAX_LESIONS) {
-    alert(`Досягнуто ліміту ${MAX_LESIONS} утворень для ${side.toUpperCase()}`);
+    alert(`Досягнуто ліміту ${MAX_LESIONS} утворень для ${SIDE_LABEL[side]}`);
     return;
   }
 
+  document.getElementById("reviewed").checked = false;
   activeCard = `${side}-${state.seq}`;
   state.lesions.push({
     id: state.seq++,
@@ -414,6 +417,7 @@ function addLesion(side, preset = {}) {
     dwi: OPTIONS.lesionDwi[0],
     birads: "3",
     ...preset,
+    birads: "",
     ...(pendingLocation || {}),
   });
   pendingLocation = null;
@@ -421,6 +425,7 @@ function addLesion(side, preset = {}) {
 }
 
 function removeLesion(side, id) {
+  document.getElementById("reviewed").checked = false;
   sideState[side].lesions = sideState[side].lesions.filter((x) => x.id !== id);
   renderAll();
 }
@@ -429,6 +434,7 @@ function updateLesion(side, id, field, value) {
   const lesion = sideState[side].lesions.find((x) => x.id === id);
   if (!lesion) return;
   lesion[field] = value;
+  document.getElementById("reviewed").checked = false;
   if (field === "kind") renderLesionList(side);
   renderSummaries(); renderReport(); renderMarkers(side);
   const head = document.querySelector(`[data-card="${side}-${id}"] .lesion-title`);
@@ -445,7 +451,7 @@ function renderAll() {
 }
 
 function optionsHtml(list, valueMode = false, includeOther = false) {
-  const values = valueMode ? list.map((x) => `<option value="${x.score}">${x.label}</option>`) : list.map((x) => `<option>${x}</option>`);
+  const values = valueMode ? list.map((x) => `<option value="${x.score}">${x.label}</option>`) : list.map((x) => `<option value="${x}">${KIND_LABEL[x] || x}</option>`);
   if (includeOther) values.push(`<option value="${OTHER_VALUE}">Інше (власноруч)</option>`);
   return values.join("");
 }
@@ -493,11 +499,11 @@ function renderLesionList(side) {
           </div>
         </div>
 
-        <label data-role="mass">Форма (mass)
+        <label data-role="mass">Форма
           <select data-field="massShape">${optionsHtml(OPTIONS.massShape, false, true)}</select>
           <input class="custom-input" data-custom-for="massShape" placeholder="Вкажіть власний варіант" />
         </label>
-        <label data-role="mass">Контури (mass)
+        <label data-role="mass">Контури
           <select data-field="massMargin">${optionsHtml(OPTIONS.massMargin, false, true)}</select>
           <input class="custom-input" data-custom-for="massMargin" placeholder="Вкажіть власний варіант" />
         </label>
@@ -510,7 +516,7 @@ function renderLesionList(side) {
           <select data-field="nmeDistribution">${optionsHtml(OPTIONS.nmeDistribution, false, true)}</select>
           <input class="custom-input" data-custom-for="nmeDistribution" placeholder="Вкажіть власний варіант" />
         </label>
-        <label data-role="nme">Внутрішній патерн (NME)
+        <label data-role="nme">Характер підсилення (NME)
           <select data-field="nmeInternal">${optionsHtml(OPTIONS.nmeInternal, false, true)}</select>
           <input class="custom-input" data-custom-for="nmeInternal" placeholder="Вкажіть власний варіант" />
         </label>
@@ -886,6 +892,7 @@ function angleToClock(side, angle) {
 }
 
 function biradsLabel(score) {
+  if (score === "") return "BI-RADS не визначено";
   return BIRADS_OPTIONS.find((x) => x.score === Number(score))?.label || "BI-RADS ?";
 }
 
@@ -893,6 +900,7 @@ function getSideSummary(side) {
   const lesions = sideState[side].lesions;
   if (!lesions.length) return { score: 1, label: "BI-RADS 1 — без утворів", lesionId: null };
 
+  if (lesions.some(l => l.birads === "")) return {score: 0, label: "BI-RADS потребує оцінки", lesionId: null};
   let max = lesions[0];
   for (const lesion of lesions) {
     if (Number(lesion.birads) > Number(max.birads)) max = lesion;
@@ -908,22 +916,22 @@ function renderSummaries() {
 }
 
 function renderReport() {
-  const lines = [...sideBlock("right"), "", ...sideBlock("left"), "", "Висновок: " + (document.getElementById("reviewed").checked ? `Праворуч — ${getSideSummary("right").label}; ліворуч — ${getSideSummary("left").label}.` : "Категорії потребують підтвердження лікарем."), document.getElementById("recommendations").value];
+  const lines = [...sideBlock("right"), "", ...sideBlock("left"), "", "Висновок: " + (document.getElementById("reviewed").checked && SIDES.every(side => getSideSummary(side).score > 0) ? `Праворуч — ${getSideSummary("right").label}; ліворуч — ${getSideSummary("left").label}.` : "Категорії потребують підтвердження лікарем."), document.getElementById("recommendations").value];
   document.getElementById("report-output").textContent = lines.join("\n");
 }
 
 function lesionText(l) {
   let morph = "";
   if (l.kind === "mass") {
-    morph = `mass: форма ${l.massShape}, контури ${l.massMargin}, внутрішнє підсилення ${l.massInternal}`;
+    morph = `об’ємне утворення: форма ${l.massShape}, контури ${l.massMargin}, внутрішнє підсилення ${l.massInternal}`;
   } else if (l.kind === "non-mass enhancement") {
-    morph = `non-mass enhancement: розподіл ${l.nmeDistribution}, патерн ${l.nmeInternal}`;
+    morph = `необ’ємне підсилення: розподіл ${l.nmeDistribution}, характер підсилення ${l.nmeInternal}`;
   } else {
-    morph = l.kind;
+    morph = KIND_LABEL[l.kind] || l.kind;
   }
 
   const lesionName = "утвір";
-  return escHtml(`№${l.id} ${lesionName}: ${morph}; розміри ${l.sizeX}×${l.sizeY}${l.sizeZ ? "×"+l.sizeZ : ""} мм; ${biradsLabel(l.birads)}; локалізація ${l.clock} год${l.measured ? `, відстань від соска ${l.nippleDist} мм, глибина ${l.depth} мм` : ""}; динаміка: initial ${l.initial}, delayed ${l.delayed}; DWI: ${l.dwi}${l.t2 ? "; T2: "+l.t2 : ""}${l.adc ? "; ADC: "+l.adc+" ×10⁻³ мм²/с" : ""}.`);
+  return (`№${l.id} ${lesionName}: ${morph}; розміри ${l.sizeX}×${l.sizeY}${l.sizeZ ? "×"+l.sizeZ : ""} мм; ${biradsLabel(l.birads)}; локалізація ${l.clock} год${l.measured ? `, відстань від соска ${l.nippleDist} мм, глибина ${l.depth} мм` : ""}; динаміка: початкова фаза — ${l.initial}, відстрочена — ${l.delayed}; DWI: ${l.dwi}${l.t2 ? "; T2: "+l.t2 : ""}${l.adc ? "; ADC: "+l.adc+" ×10⁻³ мм²/с" : ""}.`);
 }
 
 function sideBlock(side) {
@@ -1059,7 +1067,7 @@ async function downloadMapsAsJpeg(previewWindow = null) {
     try {
       const handle = await window.showSaveFilePicker({
         suggestedName: filename,
-        types: [{ description: "JPEG image", accept: { "image/jpeg": [".jpg", ".jpeg"] } }],
+        types: [{ description: "Зображення JPEG", accept: { "image/jpeg": [".jpg", ".jpeg"] } }],
       });
       const writable = await handle.createWritable();
       await writable.write(blob);
@@ -1102,7 +1110,7 @@ async function openMapsPreviewInNewTab(previewWindow = null, readyCanvas = null,
   preview.document.body.innerHTML = `
     <p style="margin:0 0 10px;font:500 13px Arial,sans-serif;color:#355f7f;">Якщо файл не завантажився автоматично, натисніть кнопку нижче і збережіть зображення вручну.</p>
     <a href="${dataUrl}" download="${filename}" style="display:inline-block;margin-bottom:12px;font:600 14px Arial,sans-serif;color:#17517b;">⬇️ Завантажити JPEG</a>
-    <img src="${dataUrl}" alt="BI-RADS maps JPEG preview" style="display:block;max-width:100%;height:auto;border:1px solid #d8e1e8;border-radius:8px;" />
+    <img src="${dataUrl}" alt="BI-RADS maps Перегляд JPEG" style="display:block;max-width:100%;height:auto;border:1px solid #d8e1e8;border-radius:8px;" />
   `;
 }
 
@@ -1113,11 +1121,11 @@ function showInlinePreview(dataUrl, filename) {
     overlay.id = "jpeg-preview-overlay";
     overlay.className = "jpeg-preview-overlay";
     overlay.innerHTML = `
-      <div class="jpeg-preview-panel" role="dialog" aria-modal="true" aria-label="JPEG preview">
-        <button type="button" class="jpeg-preview-close" aria-label="Close preview">✕</button>
+      <div class="jpeg-preview-panel" role="dialog" aria-modal="true" aria-label="Перегляд JPEG">
+        <button type="button" class="jpeg-preview-close" aria-label="Закрити перегляд">✕</button>
         <p>Автозавантаження було заблоковано браузером. Натисніть кнопку нижче, щоб зберегти JPEG вручну.</p>
         <a id="jpeg-preview-download" class="jpeg-preview-download" target="_blank" rel="noopener">⬇️ Завантажити JPEG</a>
-        <img id="jpeg-preview-image" alt="BI-RADS maps JPEG preview" />
+        <img id="jpeg-preview-image" alt="BI-RADS maps Перегляд JPEG" />
       </div>
     `;
     document.body.appendChild(overlay);
@@ -1207,7 +1215,7 @@ function downloadBlob(blob, filename) {
   }
 }
 
-function compactTitle(l) { return `№${l.id} · ${l.kind} · ${l.sizeX}×${l.sizeY}${l.sizeZ ? "×"+l.sizeZ : ""} мм · ${l.clock} год · ${biradsLabel(l.birads)}`; }
+function compactTitle(l) { return `№${l.id} · ${KIND_LABEL[l.kind] || l.kind} · ${l.sizeX}×${l.sizeY}${l.sizeZ ? "×"+l.sizeZ : ""} мм · ${l.clock} год · ${biradsLabel(l.birads)}`; }
 function makeChips(select) {
  const box=document.createElement('div'); box.className='choice-chips';
  for(const opt of select.options){ const b=document.createElement('button'); b.type='button'; b.textContent=opt.text; b.dataset.value=opt.value; b.onclick=()=>{select.value=opt.value; select.dispatchEvent(new Event('change',{bubbles:true}));}; box.append(b); }
